@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+
+# NuGet
+packages/
+*.nupkg
+
+# Derleme / yayın çıktıları
+publish/
