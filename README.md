@@ -1,4 +1,6 @@
-﻿# Eylül Market (C# WinForms + SQL Server)
+﻿# Eylul_market (Eylül Market) — C# WinForms + SQL Server
+
+**Proje adı:** `Eylul_market` · **Görünen uygulama adı:** Eylül Market · **Çıktı:** `Eylul_market.exe`
 
 Bu proje, **VTYS Hafta 12-13 Otomasyon Geliştirme** slaytlarındaki adımlar izlenerek hazırlanmıştır.
 Slaytlardaki örnek `YBS2B` veri tabanı yerine, aynı mantıkla **5 tablolu bir market otomasyonu** (`MarketDB`) oluşturulmuştur.
@@ -7,8 +9,9 @@ Slaytlardaki örnek `YBS2B` veri tabanı yerine, aynı mantıkla **5 tablolu bir
 
 ```
 deneme_otomasyon/
-├── MarketAutomation.sln              -> Visual Studio çözüm dosyası
+├── MarketAutomation.sln              -> Visual Studio çözüm dosyası (proje adı: Eylul_market)
 ├── MarketAutomation/
+│   ├── MarketAutomation.csproj       -> Proje dosyası (AssemblyName: Eylul_market)
 │   ├── App.config                    -> SQL bağlantı cümleciği
 │   ├── Program.cs                    -> Uygulama giriş noktası
 │   ├── Form1.cs / Form1.Designer.cs  -> Bağlantı ekranı (BAĞLAN butonu)
@@ -18,6 +21,9 @@ deneme_otomasyon/
 │   └── MarketDB.sql                  -> Veri tabanı + 5 tablo + örnek veri + stored procedure'ler
 └── README.md
 ```
+
+> **Not:** Projenin görünen adı ve çıktı dosyası `Eylul_market` / `Eylul_market.exe` şeklindedir.
+> Visual Studio'da kaydetme sorunu yaşanmaması için kök klasör (`MarketAutomation/`) ve `.sln` dosya adı değiştirilmemiştir.
 
 ## 2. Veri Tabanı (5 Tablo)
 
@@ -61,7 +67,7 @@ Script şunları yapar:
 > Farklı bir SQL Server örneği kullanıyorsanız (ör. `DESKTOP-ABC\SQLEXPRESS`, `localhost`) sadece `Data Source` kısmını değiştirin.
 
 ### Adım 3 - Projeyi açın ve çalıştırın
-1. `MarketAutomation.sln` dosyasına çift tıklayın.
+1. `MarketAutomation.sln` dosyasına çift tıklayın (Solution Explorer'da proje `Eylul_market` olarak görünür).
 2. Visual Studio'da **Start (F5)** butonuna basın.
 3. Açılan ilk formda **BAĞLAN** butonuna tıklayın.
 4. Bağlantı başarılıysa `"1 saniye sonra yönlendirileceksiniz"` mesajı çıkar.
