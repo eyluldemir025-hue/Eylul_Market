@@ -18,7 +18,9 @@ deneme_otomasyon/
 │   ├── Form_Main.cs / .Designer.cs   -> 5 sekmeli ana otomasyon ekranı
 │   └── Properties/AssemblyInfo.cs
 ├── SQL/
-│   └── MarketDB.sql                  -> Veri tabanı + 5 tablo + örnek veri + stored procedure'ler
+│   ├── MarketDB.sql                  -> Veri tabanı + 5 tablo + örnek veri + stored procedure'ler
+│   └── migrations/
+│       └── 001_reports.sql           -> Mevcut veritabanına rapor procedure'lerini ekler
 └── README.md
 ```
 
@@ -48,7 +50,13 @@ Script şunları yapar:
 - `MarketDB` veri tabanını oluşturur.
 - 5 tabloyu ve aralarındaki foreign key ilişkilerini kurar.
 - Örnek kategori, ürün, müşteri, personel ve satış verilerini ekler.
-- Her tablo için **insert / select / update / delete** stored procedure'lerini oluşturur.
+- Her tablo için **insert / select / update / delete** stored procedure'lerini oluşturur (20 adet).
+- **Raporlar** sekmesi için 3 adet satış raporu stored procedure'ü oluşturur.
+
+> Daha önce kurulmuş bir `MarketDB` veritabanınız varsa ve tabloları sıfırlamak istemiyorsanız, yeni stored procedure'leri `SQL/migrations/` klasöründeki dosyaları sırayla çalıştırarak ekleyebilirsiniz:
+> ```bash
+> sqlcmd -S . -E -d MarketDB -f 65001 -b -i SQL\migrations\001_reports.sql
+> ```
 
 ### Adım 2 - App.config bağlantı bilgisini kontrol et
 `MarketAutomation/App.config` dosyasını açın:
@@ -73,7 +81,7 @@ Script şunları yapar:
 4. Bağlantı başarılıysa `"1 saniye sonra yönlendirileceksiniz"` mesajı çıkar.
 5. Mesajı kapattıktan 1 saniye sonra ana otomasyon ekranı açılır.
 
-## 4. Ana Ekran (5 Sekme)
+## 4. Ana Ekran (6 Sekme)
 
 Her sekmede slaytlardaki mantıkla şu butonlar vardır:
 
@@ -94,6 +102,14 @@ Her sekmede slaytlardaki mantıkla şu butonlar vardır:
   - Ürün seçildiğinde birim fiyat otomatik dolar.
   - Satış eklenince ürün stoğu otomatik düşer.
   - Satış silinince / güncellenince stok otomatik geri iade edilir.
+- **Raporlar**: Tarih aralığı ve kategori filtresiyle satış raporları.
+  - **RAPORU GETİR**: Seçilen tarih aralığı ve kategoriye göre raporu yeniler (varsayılan: son 1 ay, tüm kategoriler).
+  - Özet kartları: **toplam satış adedi**, **satılan ürün adedi**, **toplam ciro** ve **ortalama satış tutarı**.
+  - Sol tablo: en çok satan ilk 5 ürün (`sp_new_report_TopProducts`).
+  - Sağ tablo: kategori bazında satış özeti (`sp_new_report_CategorySales`).
+  - Kategori ComboBox'ı SQL'den doldurulur; ilk seçenek "Tüm Kategoriler"dir.
+  - **FİLTRELERİ SIFIRLA**: Tarih aralığını son 1 aya döndürür, kategoriyi "Tüm Kategoriler" yapar.
+  - Kategori, ürün veya satış kayıtları değiştiğinde raporlar otomatik yenilenir.
 
 ## 5. Slaytlardaki Adımlarla Eşleşme
 
@@ -109,6 +125,8 @@ Her sekmede slaytlardaki mantıkla şu butonlar vardır:
 | DataGridView'dan forma aktarma | `btn_..._start_update_Click` |
 | Stored procedure ile update | `sp_new_update_Table_...` |
 | Stored procedure ile delete | `sp_new_delete_Table_...` |
+| Parametreli stored procedure ile raporlama | `sp_new_report_SalesSummary`, `sp_new_report_TopProducts`, `sp_new_report_CategorySales` |
+| Rapor ekranında özet kartları + DataGridView | **Raporlar** sekmesi (`Form_Main.LoadReports`) |
 | `try-catch` ve `using` blokları | Tüm veri tabanı işlemlerinde kullanıldı |
 
 > **Not:** Slaytlarda `System.Configuration.ConfigurationManager` NuGet paketi ve `System.Management` referansı ekleniyor.

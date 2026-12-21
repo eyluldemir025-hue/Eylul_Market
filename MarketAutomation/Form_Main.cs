@@ -30,6 +30,12 @@ namespace MarketAutomation
             LoadCustomers();
             LoadEmployees();
             LoadSales();
+
+            // Raporlar sekmesi varsayılan tarih aralığı: son 1 ay
+            dtp_report_start.Value = DateTime.Today.AddMonths(-1);
+            dtp_report_end.Value = DateTime.Today;
+
+            LoadReports();
         }
 
         /* ============================================================
@@ -93,6 +99,22 @@ namespace MarketAutomation
                     combo_sale_employee.DisplayMember = "employee_fullname";
                     combo_sale_employee.ValueMember = "employee_id";
                     combo_sale_employee.DataSource = dt;
+                }
+
+                // Rapor ekranındaki kategori filtresi ("Tüm Kategoriler" + kategoriler)
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT 0 AS sort_order, 0 AS category_id, N'Tüm Kategoriler' AS category_name " +
+                                   "UNION ALL " +
+                                   "SELECT 1 AS sort_order, category_id, category_name FROM Table_Categories " +
+                                   "ORDER BY sort_order, category_name";
+                    SqlDataAdapter da = new SqlDataAdapter(query, connection);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    combo_report_category.DisplayMember = "category_name";
+                    combo_report_category.ValueMember = "category_id";
+                    combo_report_category.DataSource = dt;
                 }
             }
             catch (Exception ex)
@@ -241,6 +263,124 @@ namespace MarketAutomation
             LoadGrid("sp_new_select_Table_Sales", dgv_sale);
         }
 
+        // Parametre alan stored procedure'leri çalıştırıp sonucu DataTable olarak döndürür.
+        private DataTable GetTableFromProcedure(string procedureName, SqlParameter[] parameters)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(procedureName, connection))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                if (parameters != null)
+                {
+                    cmd.Parameters.AddRange(parameters);
+                }
+
+                DataTable dt = new DataTable();
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+
+                connection.Open();
+                da.Fill(dt);
+
+                return dt;
+            }
+        }
+
+        private SqlParameter[] CreateReportParameters(DateTime startDate, DateTime endDate, int categoryId)
+        {
+            return new SqlParameter[]
+            {
+                new SqlParameter("@start_date", startDate),
+                new SqlParameter("@end_date", endDate),
+                new SqlParameter("@category_id", categoryId == 0 ? (object)DBNull.Value : categoryId)
+            };
+        }
+
+        /* ============================================================
+           6) RAPORLAR (Satış Raporları)
+           ============================================================ */
+
+        private void LoadReports()
+        {
+            if (dtp_report_start.Value.Date > dtp_report_end.Value.Date)
+            {
+                MessageBox.Show("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
+                return;
+            }
+
+            try
+            {
+                DateTime startDate = dtp_report_start.Value.Date;
+                DateTime endDate = dtp_report_end.Value.Date;
+
+                int categoryId = 0;
+                if (combo_report_category.SelectedValue != null)
+                {
+                    int.TryParse(combo_report_category.SelectedValue.ToString(), out categoryId);
+                }
+
+                DataTable summary = GetTableFromProcedure("sp_new_report_SalesSummary",
+                    CreateReportParameters(startDate, endDate, categoryId));
+
+                int totalCount = 0;
+                if (summary.Rows.Count > 0)
+                {
+                    DataRow row = summary.Rows[0];
+                    totalCount = Convert.ToInt32(row["total_sales_count"]);
+
+                    lbl_report_total_count.Text = totalCount.ToString();
+                    lbl_report_total_quantity.Text = Convert.ToInt32(row["total_quantity"]).ToString();
+                    lbl_report_total_revenue.Text = "₺" + Convert.ToDecimal(row["total_revenue"]).ToString("N2");
+                    lbl_report_average_sale.Text = "₺" + Convert.ToDecimal(row["average_sale"]).ToString("N2");
+                }
+
+                dgv_report_top.DataSource = GetTableFromProcedure("sp_new_report_TopProducts",
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@start_date", startDate),
+                        new SqlParameter("@end_date", endDate),
+                        new SqlParameter("@category_id", categoryId == 0 ? (object)DBNull.Value : categoryId),
+                        new SqlParameter("@top_count", 5)
+                    });
+
+                dgv_report_category.DataSource = GetTableFromProcedure("sp_new_report_CategorySales",
+                    CreateReportParameters(startDate, endDate, categoryId));
+
+                if (totalCount == 0)
+                {
+                    lbl_report_info.Text = "Seçilen aralıkta satış kaydı bulunamadı.";
+                    lbl_report_info.ForeColor = System.Drawing.Color.Firebrick;
+                }
+                else
+                {
+                    lbl_report_info.Text = "Rapor güncellendi: " + DateTime.Now.ToString("HH:mm:ss");
+                    lbl_report_info.ForeColor = System.Drawing.Color.DimGray;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Rapor yüklenirken hata oluştu: " + ex.Message);
+            }
+        }
+
+        private void btn_report_list_Click(object sender, EventArgs e)
+        {
+            LoadReports();
+        }
+
+        private void btn_report_reset_Click(object sender, EventArgs e)
+        {
+            dtp_report_start.Value = DateTime.Today.AddMonths(-1);
+            dtp_report_end.Value = DateTime.Today;
+
+            if (combo_report_category.Items.Count > 0)
+            {
+                combo_report_category.SelectedIndex = 0;
+            }
+
+            LoadReports();
+        }
+
         /* ============================================================
            1) KATEGORİLER
            ============================================================ */
@@ -272,6 +412,7 @@ namespace MarketAutomation
 
                 ComboLoadData();
                 LoadCategories();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -332,6 +473,7 @@ namespace MarketAutomation
                 ComboLoadData();
                 LoadCategories();
                 LoadProducts();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -373,6 +515,7 @@ namespace MarketAutomation
 
                 ComboLoadData();
                 LoadCategories();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -424,6 +567,7 @@ namespace MarketAutomation
 
                 ComboLoadData();
                 LoadProducts();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -500,6 +644,7 @@ namespace MarketAutomation
 
                 ComboLoadData();
                 LoadProducts();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -543,6 +688,7 @@ namespace MarketAutomation
 
                 ComboLoadData();
                 LoadProducts();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -975,6 +1121,7 @@ namespace MarketAutomation
                 ComboLoadData();
                 LoadProducts();
                 LoadSales();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -1058,6 +1205,7 @@ namespace MarketAutomation
                 ComboLoadData();
                 LoadProducts();
                 LoadSales();
+                LoadReports();
             }
             catch (Exception ex)
             {
@@ -1100,6 +1248,7 @@ namespace MarketAutomation
                 ComboLoadData();
                 LoadProducts();
                 LoadSales();
+                LoadReports();
             }
             catch (Exception ex)
             {

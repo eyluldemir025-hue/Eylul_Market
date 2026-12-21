@@ -91,6 +91,32 @@
             this.btn_sale_update = new System.Windows.Forms.Button();
             this.btn_sale_delete = new System.Windows.Forms.Button();
             this.dgv_sale = new System.Windows.Forms.DataGridView();
+            this.tab_reports = new System.Windows.Forms.TabPage();
+            this.lbl_report_start = new System.Windows.Forms.Label();
+            this.dtp_report_start = new System.Windows.Forms.DateTimePicker();
+            this.lbl_report_end = new System.Windows.Forms.Label();
+            this.dtp_report_end = new System.Windows.Forms.DateTimePicker();
+            this.lbl_report_category = new System.Windows.Forms.Label();
+            this.combo_report_category = new System.Windows.Forms.ComboBox();
+            this.btn_report_list = new System.Windows.Forms.Button();
+            this.btn_report_reset = new System.Windows.Forms.Button();
+            this.lbl_report_info = new System.Windows.Forms.Label();
+            this.panel_report_card1 = new System.Windows.Forms.Panel();
+            this.lbl_report_card1_title = new System.Windows.Forms.Label();
+            this.lbl_report_total_count = new System.Windows.Forms.Label();
+            this.panel_report_card2 = new System.Windows.Forms.Panel();
+            this.lbl_report_card2_title = new System.Windows.Forms.Label();
+            this.lbl_report_total_quantity = new System.Windows.Forms.Label();
+            this.panel_report_card3 = new System.Windows.Forms.Panel();
+            this.lbl_report_card3_title = new System.Windows.Forms.Label();
+            this.lbl_report_total_revenue = new System.Windows.Forms.Label();
+            this.panel_report_card4 = new System.Windows.Forms.Panel();
+            this.lbl_report_card4_title = new System.Windows.Forms.Label();
+            this.lbl_report_average_sale = new System.Windows.Forms.Label();
+            this.lbl_report_top_title = new System.Windows.Forms.Label();
+            this.dgv_report_top = new System.Windows.Forms.DataGridView();
+            this.lbl_report_category_title = new System.Windows.Forms.Label();
+            this.dgv_report_category = new System.Windows.Forms.DataGridView();
             this.tab_main.SuspendLayout();
             this.tab_categories.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_category)).BeginInit();
@@ -102,6 +128,13 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgv_employee)).BeginInit();
             this.tab_sales.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_sale)).BeginInit();
+            this.tab_reports.SuspendLayout();
+            this.panel_report_card1.SuspendLayout();
+            this.panel_report_card2.SuspendLayout();
+            this.panel_report_card3.SuspendLayout();
+            this.panel_report_card4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgv_report_top)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgv_report_category)).BeginInit();
             this.SuspendLayout();
             //
             // tab_main
@@ -111,6 +144,7 @@
             this.tab_main.Controls.Add(this.tab_customers);
             this.tab_main.Controls.Add(this.tab_employees);
             this.tab_main.Controls.Add(this.tab_sales);
+            this.tab_main.Controls.Add(this.tab_reports);
             this.tab_main.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tab_main.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.tab_main.Location = new System.Drawing.Point(0, 0);
@@ -1017,6 +1051,310 @@
             this.dgv_sale.Size = new System.Drawing.Size(790, 600);
             this.dgv_sale.TabIndex = 17;
             //
+            // tab_reports
+            //
+            this.tab_reports.BackColor = System.Drawing.Color.White;
+            this.tab_reports.Controls.Add(this.lbl_report_start);
+            this.tab_reports.Controls.Add(this.dtp_report_start);
+            this.tab_reports.Controls.Add(this.lbl_report_end);
+            this.tab_reports.Controls.Add(this.dtp_report_end);
+            this.tab_reports.Controls.Add(this.lbl_report_category);
+            this.tab_reports.Controls.Add(this.combo_report_category);
+            this.tab_reports.Controls.Add(this.btn_report_list);
+            this.tab_reports.Controls.Add(this.btn_report_reset);
+            this.tab_reports.Controls.Add(this.lbl_report_info);
+            this.tab_reports.Controls.Add(this.panel_report_card1);
+            this.tab_reports.Controls.Add(this.panel_report_card2);
+            this.tab_reports.Controls.Add(this.panel_report_card3);
+            this.tab_reports.Controls.Add(this.panel_report_card4);
+            this.tab_reports.Controls.Add(this.lbl_report_top_title);
+            this.tab_reports.Controls.Add(this.dgv_report_top);
+            this.tab_reports.Controls.Add(this.lbl_report_category_title);
+            this.tab_reports.Controls.Add(this.dgv_report_category);
+            this.tab_reports.Location = new System.Drawing.Point(4, 26);
+            this.tab_reports.Name = "tab_reports";
+            this.tab_reports.Padding = new System.Windows.Forms.Padding(3);
+            this.tab_reports.Size = new System.Drawing.Size(1192, 670);
+            this.tab_reports.TabIndex = 5;
+            this.tab_reports.Text = "Raporlar";
+            //
+            // lbl_report_start
+            //
+            this.lbl_report_start.AutoSize = true;
+            this.lbl_report_start.Location = new System.Drawing.Point(20, 22);
+            this.lbl_report_start.Name = "lbl_report_start";
+            this.lbl_report_start.Size = new System.Drawing.Size(108, 17);
+            this.lbl_report_start.TabIndex = 0;
+            this.lbl_report_start.Text = "Başlangıç Tarihi:";
+            //
+            // dtp_report_start
+            //
+            this.dtp_report_start.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.dtp_report_start.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtp_report_start.Location = new System.Drawing.Point(20, 46);
+            this.dtp_report_start.Name = "dtp_report_start";
+            this.dtp_report_start.Size = new System.Drawing.Size(150, 25);
+            this.dtp_report_start.TabIndex = 1;
+            //
+            // lbl_report_end
+            //
+            this.lbl_report_end.AutoSize = true;
+            this.lbl_report_end.Location = new System.Drawing.Point(185, 22);
+            this.lbl_report_end.Name = "lbl_report_end";
+            this.lbl_report_end.Size = new System.Drawing.Size(80, 17);
+            this.lbl_report_end.TabIndex = 2;
+            this.lbl_report_end.Text = "Bitiş Tarihi:";
+            //
+            // dtp_report_end
+            //
+            this.dtp_report_end.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.dtp_report_end.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtp_report_end.Location = new System.Drawing.Point(185, 46);
+            this.dtp_report_end.Name = "dtp_report_end";
+            this.dtp_report_end.Size = new System.Drawing.Size(150, 25);
+            this.dtp_report_end.TabIndex = 3;
+            //
+            // lbl_report_category
+            //
+            this.lbl_report_category.AutoSize = true;
+            this.lbl_report_category.Location = new System.Drawing.Point(350, 22);
+            this.lbl_report_category.Name = "lbl_report_category";
+            this.lbl_report_category.Size = new System.Drawing.Size(63, 17);
+            this.lbl_report_category.TabIndex = 4;
+            this.lbl_report_category.Text = "Kategori:";
+            //
+            // combo_report_category
+            //
+            this.combo_report_category.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.combo_report_category.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.combo_report_category.FormattingEnabled = true;
+            this.combo_report_category.Location = new System.Drawing.Point(350, 46);
+            this.combo_report_category.Name = "combo_report_category";
+            this.combo_report_category.Size = new System.Drawing.Size(230, 25);
+            this.combo_report_category.TabIndex = 5;
+            //
+            // btn_report_list
+            //
+            this.btn_report_list.BackColor = System.Drawing.Color.SteelBlue;
+            this.btn_report_list.FlatAppearance.BorderSize = 0;
+            this.btn_report_list.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btn_report_list.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            this.btn_report_list.ForeColor = System.Drawing.Color.White;
+            this.btn_report_list.Location = new System.Drawing.Point(595, 42);
+            this.btn_report_list.Name = "btn_report_list";
+            this.btn_report_list.Size = new System.Drawing.Size(160, 32);
+            this.btn_report_list.TabIndex = 6;
+            this.btn_report_list.Text = "RAPORU GETİR";
+            this.btn_report_list.UseVisualStyleBackColor = false;
+            this.btn_report_list.Click += new System.EventHandler(this.btn_report_list_Click);
+            //
+            // btn_report_reset
+            //
+            this.btn_report_reset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btn_report_reset.FlatAppearance.BorderSize = 0;
+            this.btn_report_reset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btn_report_reset.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btn_report_reset.ForeColor = System.Drawing.Color.White;
+            this.btn_report_reset.Location = new System.Drawing.Point(770, 42);
+            this.btn_report_reset.Name = "btn_report_reset";
+            this.btn_report_reset.Size = new System.Drawing.Size(170, 32);
+            this.btn_report_reset.TabIndex = 7;
+            this.btn_report_reset.Text = "FİLTRELERİ SIFIRLA";
+            this.btn_report_reset.UseVisualStyleBackColor = false;
+            this.btn_report_reset.Click += new System.EventHandler(this.btn_report_reset_Click);
+            //
+            // lbl_report_info
+            //
+            this.lbl_report_info.AutoSize = true;
+            this.lbl_report_info.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lbl_report_info.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl_report_info.Location = new System.Drawing.Point(955, 51);
+            this.lbl_report_info.Name = "lbl_report_info";
+            this.lbl_report_info.TabIndex = 8;
+            //
+            // panel_report_card1
+            //
+            this.panel_report_card1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(245)))), ((int)(((byte)(233)))));
+            this.panel_report_card1.Controls.Add(this.lbl_report_card1_title);
+            this.panel_report_card1.Controls.Add(this.lbl_report_total_count);
+            this.panel_report_card1.Location = new System.Drawing.Point(20, 92);
+            this.panel_report_card1.Name = "panel_report_card1";
+            this.panel_report_card1.Size = new System.Drawing.Size(276, 82);
+            this.panel_report_card1.TabIndex = 9;
+            //
+            // lbl_report_card1_title
+            //
+            this.lbl_report_card1_title.AutoSize = true;
+            this.lbl_report_card1_title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_card1_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lbl_report_card1_title.Location = new System.Drawing.Point(14, 10);
+            this.lbl_report_card1_title.Name = "lbl_report_card1_title";
+            this.lbl_report_card1_title.Size = new System.Drawing.Size(130, 16);
+            this.lbl_report_card1_title.TabIndex = 0;
+            this.lbl_report_card1_title.Text = "TOPLAM SATIŞ ADEDİ";
+            //
+            // lbl_report_total_count
+            //
+            this.lbl_report_total_count.AutoSize = true;
+            this.lbl_report_total_count.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_total_count.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(94)))), ((int)(((byte)(32)))));
+            this.lbl_report_total_count.Location = new System.Drawing.Point(12, 34);
+            this.lbl_report_total_count.Name = "lbl_report_total_count";
+            this.lbl_report_total_count.TabIndex = 1;
+            this.lbl_report_total_count.Text = "0";
+            //
+            // panel_report_card2
+            //
+            this.panel_report_card2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(227)))), ((int)(((byte)(242)))), ((int)(((byte)(253)))));
+            this.panel_report_card2.Controls.Add(this.lbl_report_card2_title);
+            this.panel_report_card2.Controls.Add(this.lbl_report_total_quantity);
+            this.panel_report_card2.Location = new System.Drawing.Point(312, 92);
+            this.panel_report_card2.Name = "panel_report_card2";
+            this.panel_report_card2.Size = new System.Drawing.Size(276, 82);
+            this.panel_report_card2.TabIndex = 10;
+            //
+            // lbl_report_card2_title
+            //
+            this.lbl_report_card2_title.AutoSize = true;
+            this.lbl_report_card2_title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_card2_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lbl_report_card2_title.Location = new System.Drawing.Point(14, 10);
+            this.lbl_report_card2_title.Name = "lbl_report_card2_title";
+            this.lbl_report_card2_title.Size = new System.Drawing.Size(132, 16);
+            this.lbl_report_card2_title.TabIndex = 0;
+            this.lbl_report_card2_title.Text = "SATILAN ÜRÜN ADEDİ";
+            //
+            // lbl_report_total_quantity
+            //
+            this.lbl_report_total_quantity.AutoSize = true;
+            this.lbl_report_total_quantity.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_total_quantity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(101)))), ((int)(((byte)(192)))));
+            this.lbl_report_total_quantity.Location = new System.Drawing.Point(12, 34);
+            this.lbl_report_total_quantity.Name = "lbl_report_total_quantity";
+            this.lbl_report_total_quantity.TabIndex = 1;
+            this.lbl_report_total_quantity.Text = "0";
+            //
+            // panel_report_card3
+            //
+            this.panel_report_card3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(225)))));
+            this.panel_report_card3.Controls.Add(this.lbl_report_card3_title);
+            this.panel_report_card3.Controls.Add(this.lbl_report_total_revenue);
+            this.panel_report_card3.Location = new System.Drawing.Point(604, 92);
+            this.panel_report_card3.Name = "panel_report_card3";
+            this.panel_report_card3.Size = new System.Drawing.Size(276, 82);
+            this.panel_report_card3.TabIndex = 11;
+            //
+            // lbl_report_card3_title
+            //
+            this.lbl_report_card3_title.AutoSize = true;
+            this.lbl_report_card3_title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_card3_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lbl_report_card3_title.Location = new System.Drawing.Point(14, 10);
+            this.lbl_report_card3_title.Name = "lbl_report_card3_title";
+            this.lbl_report_card3_title.Size = new System.Drawing.Size(88, 16);
+            this.lbl_report_card3_title.TabIndex = 0;
+            this.lbl_report_card3_title.Text = "TOPLAM CİRO";
+            //
+            // lbl_report_total_revenue
+            //
+            this.lbl_report_total_revenue.AutoSize = true;
+            this.lbl_report_total_revenue.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_total_revenue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(146)))), ((int)(((byte)(64)))), ((int)(((byte)(14)))));
+            this.lbl_report_total_revenue.Location = new System.Drawing.Point(12, 34);
+            this.lbl_report_total_revenue.Name = "lbl_report_total_revenue";
+            this.lbl_report_total_revenue.TabIndex = 1;
+            this.lbl_report_total_revenue.Text = "₺0,00";
+            //
+            // panel_report_card4
+            //
+            this.panel_report_card4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(243)))), ((int)(((byte)(229)))), ((int)(((byte)(245)))));
+            this.panel_report_card4.Controls.Add(this.lbl_report_card4_title);
+            this.panel_report_card4.Controls.Add(this.lbl_report_average_sale);
+            this.panel_report_card4.Location = new System.Drawing.Point(896, 92);
+            this.panel_report_card4.Name = "panel_report_card4";
+            this.panel_report_card4.Size = new System.Drawing.Size(276, 82);
+            this.panel_report_card4.TabIndex = 12;
+            //
+            // lbl_report_card4_title
+            //
+            this.lbl_report_card4_title.AutoSize = true;
+            this.lbl_report_card4_title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_card4_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lbl_report_card4_title.Location = new System.Drawing.Point(14, 10);
+            this.lbl_report_card4_title.Name = "lbl_report_card4_title";
+            this.lbl_report_card4_title.Size = new System.Drawing.Size(152, 16);
+            this.lbl_report_card4_title.TabIndex = 0;
+            this.lbl_report_card4_title.Text = "ORTALAMA SATIŞ TUTARI";
+            //
+            // lbl_report_average_sale
+            //
+            this.lbl_report_average_sale.AutoSize = true;
+            this.lbl_report_average_sale.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_average_sale.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(33)))), ((int)(((byte)(168)))));
+            this.lbl_report_average_sale.Location = new System.Drawing.Point(12, 34);
+            this.lbl_report_average_sale.Name = "lbl_report_average_sale";
+            this.lbl_report_average_sale.TabIndex = 1;
+            this.lbl_report_average_sale.Text = "₺0,00";
+            //
+            // lbl_report_top_title
+            //
+            this.lbl_report_top_title.AutoSize = true;
+            this.lbl_report_top_title.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_top_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lbl_report_top_title.Location = new System.Drawing.Point(20, 192);
+            this.lbl_report_top_title.Name = "lbl_report_top_title";
+            this.lbl_report_top_title.Size = new System.Drawing.Size(210, 19);
+            this.lbl_report_top_title.TabIndex = 13;
+            this.lbl_report_top_title.Text = "En Çok Satan Ürünler (İlk 5)";
+            //
+            // dgv_report_top
+            //
+            this.dgv_report_top.AllowUserToAddRows = false;
+            this.dgv_report_top.AllowUserToDeleteRows = false;
+            this.dgv_report_top.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)));
+            this.dgv_report_top.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgv_report_top.BackgroundColor = System.Drawing.Color.White;
+            this.dgv_report_top.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgv_report_top.Location = new System.Drawing.Point(20, 218);
+            this.dgv_report_top.MultiSelect = false;
+            this.dgv_report_top.Name = "dgv_report_top";
+            this.dgv_report_top.ReadOnly = true;
+            this.dgv_report_top.RowHeadersVisible = false;
+            this.dgv_report_top.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgv_report_top.Size = new System.Drawing.Size(565, 430);
+            this.dgv_report_top.TabIndex = 14;
+            //
+            // lbl_report_category_title
+            //
+            this.lbl_report_category_title.AutoSize = true;
+            this.lbl_report_category_title.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lbl_report_category_title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lbl_report_category_title.Location = new System.Drawing.Point(600, 192);
+            this.lbl_report_category_title.Name = "lbl_report_category_title";
+            this.lbl_report_category_title.Size = new System.Drawing.Size(212, 19);
+            this.lbl_report_category_title.TabIndex = 15;
+            this.lbl_report_category_title.Text = "Kategori Bazında Satış Özeti";
+            //
+            // dgv_report_category
+            //
+            this.dgv_report_category.AllowUserToAddRows = false;
+            this.dgv_report_category.AllowUserToDeleteRows = false;
+            this.dgv_report_category.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgv_report_category.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgv_report_category.BackgroundColor = System.Drawing.Color.White;
+            this.dgv_report_category.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgv_report_category.Location = new System.Drawing.Point(600, 218);
+            this.dgv_report_category.MultiSelect = false;
+            this.dgv_report_category.Name = "dgv_report_category";
+            this.dgv_report_category.ReadOnly = true;
+            this.dgv_report_category.RowHeadersVisible = false;
+            this.dgv_report_category.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgv_report_category.Size = new System.Drawing.Size(572, 430);
+            this.dgv_report_category.TabIndex = 16;
+            //
             // Form_Main
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1045,6 +1383,18 @@
             this.tab_sales.ResumeLayout(false);
             this.tab_sales.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_sale)).EndInit();
+            this.tab_reports.ResumeLayout(false);
+            this.tab_reports.PerformLayout();
+            this.panel_report_card1.ResumeLayout(false);
+            this.panel_report_card1.PerformLayout();
+            this.panel_report_card2.ResumeLayout(false);
+            this.panel_report_card2.PerformLayout();
+            this.panel_report_card3.ResumeLayout(false);
+            this.panel_report_card3.PerformLayout();
+            this.panel_report_card4.ResumeLayout(false);
+            this.panel_report_card4.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgv_report_top)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgv_report_category)).EndInit();
             this.ResumeLayout(false);
         }
 
@@ -1124,5 +1474,31 @@
         private System.Windows.Forms.Button btn_sale_update;
         private System.Windows.Forms.Button btn_sale_delete;
         private System.Windows.Forms.DataGridView dgv_sale;
+        private System.Windows.Forms.TabPage tab_reports;
+        private System.Windows.Forms.Label lbl_report_start;
+        private System.Windows.Forms.DateTimePicker dtp_report_start;
+        private System.Windows.Forms.Label lbl_report_end;
+        private System.Windows.Forms.DateTimePicker dtp_report_end;
+        private System.Windows.Forms.Label lbl_report_category;
+        private System.Windows.Forms.ComboBox combo_report_category;
+        private System.Windows.Forms.Button btn_report_list;
+        private System.Windows.Forms.Button btn_report_reset;
+        private System.Windows.Forms.Label lbl_report_info;
+        private System.Windows.Forms.Panel panel_report_card1;
+        private System.Windows.Forms.Label lbl_report_card1_title;
+        private System.Windows.Forms.Label lbl_report_total_count;
+        private System.Windows.Forms.Panel panel_report_card2;
+        private System.Windows.Forms.Label lbl_report_card2_title;
+        private System.Windows.Forms.Label lbl_report_total_quantity;
+        private System.Windows.Forms.Panel panel_report_card3;
+        private System.Windows.Forms.Label lbl_report_card3_title;
+        private System.Windows.Forms.Label lbl_report_total_revenue;
+        private System.Windows.Forms.Panel panel_report_card4;
+        private System.Windows.Forms.Label lbl_report_card4_title;
+        private System.Windows.Forms.Label lbl_report_average_sale;
+        private System.Windows.Forms.Label lbl_report_top_title;
+        private System.Windows.Forms.DataGridView dgv_report_top;
+        private System.Windows.Forms.Label lbl_report_category_title;
+        private System.Windows.Forms.DataGridView dgv_report_category;
     }
 }
