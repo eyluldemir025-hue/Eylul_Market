@@ -9,14 +9,12 @@ namespace MarketAutomation
 {
     public partial class Form1 : Form
     {
-        // App.config içerisindeki bağlantı cümleciğini tutacağımız değişken
         private string connectionString;
 
         public Form1()
         {
             InitializeComponent();
 
-            // App.config -> connectionStrings -> MarketDBConnectionString
             connectionString = ConfigurationManager.ConnectionStrings["MarketDBConnectionString"].ConnectionString;
         }
 
@@ -42,7 +40,16 @@ namespace MarketAutomation
                 Form_Main form2 = new Form_Main();
                 this.Hide();
                 form2.ShowDialog();
-                this.Close();
+
+                if (form2.LoggedOut)
+                {
+                    this.Show();
+                    this.Activate();
+                }
+                else
+                {
+                    this.Close();
+                }
             }
             catch (Exception ex)
             {

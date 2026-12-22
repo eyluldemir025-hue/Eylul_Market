@@ -1,13 +1,4 @@
-/* ============================================================
-   EYLÜL MARKET - MIGRATION 001: SATIŞ RAPORLARI
-   ------------------------------------------------------------
-   Bu script, daha önce kurulmuş olan MarketDB veri tabanına
-   "Raporlar" sekmesinin kullandığı 3 stored procedure'ü ekler.
-   Tablolara ve mevcut verilere dokunmaz; tekrar çalıştırılabilir.
 
-   Çalıştırma (komut satırı):
-     sqlcmd -S . -E -d MarketDB -f 65001 -b -i SQL\migrations\001_reports.sql
-   ============================================================ */
 
 USE MarketDB;
 GO

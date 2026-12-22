@@ -1,18 +1,4 @@
-﻿/* ============================================================
-   EYLÜL MARKET - VERİ TABANI KURULUM SCRIPT'İ
-   ------------------------------------------------------------
-   Bu script'i SQL Server Management Studio (SSMS) içinde
-   "New Query" ile açıp çalıştırınız (Execute / F5).
-
-   Oluşturulan veri tabanı : MarketDB
-   Tablolar (5 adet)       : Table_Categories
-                             Table_Products
-                             Table_Customers
-                             Table_Employees
-                             Table_Sales
-   Stored procedure'ler    : 20 adet CRUD (her tablo için 4 işlem)
-                             + 3 adet satış raporu (Raporlar sekmesi)
-   ============================================================ */
+﻿
 
 USE master;
 GO
@@ -26,14 +12,10 @@ GO
 USE MarketDB;
 GO
 
-/* PERSISTED hesaplanmış sütun (sale_total) için gerekli ayarlar */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-/* ------------------------------------------------------------
-   1) ESKİ STORED PROCEDURE'LERİ TEMİZLE
-   ------------------------------------------------------------ */
 IF OBJECT_ID('dbo.sp_new_insert_Table_Sales', 'P')      IS NOT NULL DROP PROCEDURE dbo.sp_new_insert_Table_Sales;
 IF OBJECT_ID('dbo.sp_new_select_Table_Sales', 'P')      IS NOT NULL DROP PROCEDURE dbo.sp_new_select_Table_Sales;
 IF OBJECT_ID('dbo.sp_new_update_Table_Sales', 'P')      IS NOT NULL DROP PROCEDURE dbo.sp_new_update_Table_Sales;
@@ -63,9 +45,10 @@ IF OBJECT_ID('dbo.sp_new_report_SalesSummary', 'P')      IS NOT NULL DROP PROCED
 IF OBJECT_ID('dbo.sp_new_report_TopProducts', 'P')      IS NOT NULL DROP PROCEDURE dbo.sp_new_report_TopProducts;
 IF OBJECT_ID('dbo.sp_new_report_CategorySales', 'P')    IS NOT NULL DROP PROCEDURE dbo.sp_new_report_CategorySales;
 
-/* ------------------------------------------------------------
-   2) ESKİ TABLOLARI TEMİZLE (bağımlılık sırasına göre)
-   ------------------------------------------------------------ */
+IF OBJECT_ID('dbo.sp_new_report_StockSummary', 'P')     IS NOT NULL DROP PROCEDURE dbo.sp_new_report_StockSummary;
+IF OBJECT_ID('dbo.sp_new_report_LowStock', 'P')         IS NOT NULL DROP PROCEDURE dbo.sp_new_report_LowStock;
+IF OBJECT_ID('dbo.sp_new_add_stock_Table_Products', 'P') IS NOT NULL DROP PROCEDURE dbo.sp_new_add_stock_Table_Products;
+
 IF OBJECT_ID('dbo.Table_Sales', 'U')      IS NOT NULL DROP TABLE dbo.Table_Sales;
 IF OBJECT_ID('dbo.Table_Products', 'U')   IS NOT NULL DROP TABLE dbo.Table_Products;
 IF OBJECT_ID('dbo.Table_Categories', 'U') IS NOT NULL DROP TABLE dbo.Table_Categories;
@@ -73,11 +56,7 @@ IF OBJECT_ID('dbo.Table_Customers', 'U')  IS NOT NULL DROP TABLE dbo.Table_Custo
 IF OBJECT_ID('dbo.Table_Employees', 'U')  IS NOT NULL DROP TABLE dbo.Table_Employees;
 GO
 
-/* ------------------------------------------------------------
-   3) TABLOLAR
-   ------------------------------------------------------------ */
 
--- 3.1 Kategoriler
 CREATE TABLE dbo.Table_Categories
 (
     category_id   INT IDENTITY(1,1) NOT NULL,
@@ -87,7 +66,6 @@ CREATE TABLE dbo.Table_Categories
 );
 GO
 
--- 3.2 Ürünler
 CREATE TABLE dbo.Table_Products
 (
     product_id    INT IDENTITY(1,1) NOT NULL,
@@ -103,7 +81,6 @@ CREATE TABLE dbo.Table_Products
 );
 GO
 
--- 3.3 Müşteriler
 CREATE TABLE dbo.Table_Customers
 (
     customer_id      INT IDENTITY(1,1) NOT NULL,
@@ -115,7 +92,6 @@ CREATE TABLE dbo.Table_Customers
 );
 GO
 
--- 3.4 Personel
 CREATE TABLE dbo.Table_Employees
 (
     employee_id      INT IDENTITY(1,1) NOT NULL,
@@ -128,7 +104,6 @@ CREATE TABLE dbo.Table_Employees
 );
 GO
 
--- 3.5 Satışlar
 CREATE TABLE dbo.Table_Sales
 (
     sale_id         INT IDENTITY(1,1) NOT NULL,
@@ -151,9 +126,6 @@ CREATE TABLE dbo.Table_Sales
 );
 GO
 
-/* ------------------------------------------------------------
-   4) ÖRNEK VERİLER
-   ------------------------------------------------------------ */
 INSERT INTO dbo.Table_Categories (category_name) VALUES
     (N'İçecek'),
     (N'Atıştırmalık'),
@@ -193,11 +165,7 @@ INSERT INTO dbo.Table_Sales (product_id, customer_id, employee_id, sale_quantity
     (8, 4, 1, 2, 18.00, '2026-12-13 11:05:00');
 GO
 
-/* ============================================================
-   5) STORED PROCEDURE'LER
-   ============================================================ */
 
-/* ---------- 5.1 KATEGORİLER ---------- */
 
 CREATE PROCEDURE dbo.sp_new_insert_Table_Categories
     @category_name NVARCHAR(100)
@@ -259,7 +227,6 @@ BEGIN
 END
 GO
 
-/* ---------- 5.2 ÜRÜNLER ---------- */
 
 CREATE PROCEDURE dbo.sp_new_insert_Table_Products
     @product_name  NVARCHAR(150),
@@ -345,7 +312,6 @@ BEGIN
 END
 GO
 
-/* ---------- 5.3 MÜŞTERİLER ---------- */
 
 CREATE PROCEDURE dbo.sp_new_insert_Table_Customers
     @customer_name    NVARCHAR(100),
@@ -421,7 +387,6 @@ BEGIN
 END
 GO
 
-/* ---------- 5.4 PERSONEL ---------- */
 
 CREATE PROCEDURE dbo.sp_new_insert_Table_Employees
     @employee_name    NVARCHAR(100),
@@ -507,7 +472,6 @@ BEGIN
 END
 GO
 
-/* ---------- 5.5 SATIŞLAR ---------- */
 
 CREATE PROCEDURE dbo.sp_new_insert_Table_Sales
     @product_id      INT,
@@ -617,12 +581,10 @@ BEGIN
             THROW 50021, 'Güncellenecek satış kaydı bulunamadı.', 1;
         END
 
-        -- Eski satışın stoğunu geri ver
         UPDATE dbo.Table_Products
         SET product_stock = product_stock + @old_quantity
         WHERE product_id = @old_product_id;
 
-        -- Yeni ürünün stoğunu kontrol et
         SELECT @stock = product_stock
         FROM dbo.Table_Products
         WHERE product_id = @product_id;
@@ -646,7 +608,6 @@ BEGIN
             sale_date       = @sale_date
         WHERE sale_id = @sale_id;
 
-        -- Yeni satışın stoğunu düş
         UPDATE dbo.Table_Products
         SET product_stock = product_stock - @sale_quantity
         WHERE product_id = @product_id;
@@ -700,7 +661,6 @@ BEGIN
 END
 GO
 
-/* ---------- 5.6 SATIŞ RAPORLARI (Raporlar sekmesi) ---------- */
 
 CREATE PROCEDURE dbo.sp_new_report_SalesSummary
     @start_date  DATETIME,
@@ -777,5 +737,86 @@ BEGIN
 END
 GO
 
-PRINT 'MarketDB veri tabani, 5 tablo, ornek veriler, 20 CRUD ve 3 rapor stored procedure''u basariyla olusturuldu.';
+
+CREATE PROCEDURE dbo.sp_new_report_StockSummary
+    @threshold INT = 50
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @threshold IS NULL OR @threshold < 0
+        SET @threshold = 0;
+
+    SELECT
+        COUNT(*) AS product_count,
+        ISNULL(SUM(CASE WHEN product_stock = 0 THEN 1 ELSE 0 END), 0) AS out_of_stock_count,
+        ISNULL(SUM(CASE WHEN product_stock > 0 AND product_stock <= @threshold THEN 1 ELSE 0 END), 0) AS low_stock_count,
+        CAST(ISNULL(SUM(CAST(product_stock AS DECIMAL(12,2)) * product_price), 0) AS DECIMAL(14,2)) AS total_stock_value
+    FROM dbo.Table_Products;
+END
+GO
+
+CREATE PROCEDURE dbo.sp_new_report_LowStock
+    @threshold INT = 50
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @threshold IS NULL OR @threshold < 0
+        SET @threshold = 0;
+
+    SELECT
+        p.product_id,
+        p.product_name AS [Ürün],
+        c.category_name AS [Kategori],
+        p.product_stock AS [Stok],
+        p.product_price AS [Fiyat TL],
+        CASE
+            WHEN p.product_stock = 0 THEN N'Tükendi'
+            WHEN p.product_stock <= @threshold THEN N'Kritik'
+            ELSE N'Yeterli'
+        END AS [Durum]
+    FROM dbo.Table_Products AS p
+    INNER JOIN dbo.Table_Categories AS c ON c.category_id = p.category_id
+    WHERE p.product_stock <= @threshold
+    ORDER BY p.product_stock ASC, p.product_name ASC;
+END
+GO
+
+CREATE PROCEDURE dbo.sp_new_add_stock_Table_Products
+    @product_id INT,
+    @add_stock  INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @add_stock IS NULL OR @add_stock <= 0
+    BEGIN
+        THROW 50025, 'Eklenecek stok adedi 0''dan büyük olmalıdır.', 1;
+    END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (SELECT 1 FROM dbo.Table_Products WHERE product_id = @product_id)
+        BEGIN
+            THROW 50026, 'Stok eklenecek ürün bulunamadı.', 1;
+        END
+
+        UPDATE dbo.Table_Products
+        SET product_stock = product_stock + @add_stock
+        WHERE product_id = @product_id;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH
+END
+GO
+
+PRINT 'MarketDB veri tabani, 5 tablo, ornek veriler, 20 CRUD, 3 rapor ve 3 stok stored procedure''u basariyla olusturuldu.';
 GO

@@ -1,18 +1,20 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace MarketAutomation
 {
     public partial class Form_Main : Form
     {
-        // App.config içerisindeki bağlantı cümleciği
         private string connectionString;
 
-        // Satış ekranında ürün seçildiğinde fiyatı otomatik doldurmak için
         private DataTable dtProductCombo;
+
+        public bool LoggedOut { get; private set; }
 
         public Form_Main()
         {
@@ -23,31 +25,96 @@ namespace MarketAutomation
 
         private void Form_Main_Load(object sender, EventArgs e)
         {
+            ApplyTheme();
             ComboLoadData();
 
-            LoadCategories();
-            LoadProducts();
-            LoadCustomers();
-            LoadEmployees();
-            LoadSales();
+            ResetCrudGrids();
 
-            // Raporlar sekmesi varsayılan tarih aralığı: son 1 ay
             dtp_report_start.Value = DateTime.Today.AddMonths(-1);
             dtp_report_end.Value = DateTime.Today;
 
             LoadReports();
+            LoadLowStock();
         }
 
-        /* ============================================================
-           ORTAK YARDIMCI METOTLAR
-           ============================================================ */
+        private void ResetCrudGrids()
+        {
+            DataGridView[] grids = { dgv_category, dgv_product, dgv_customer, dgv_employee, dgv_sale };
+            Label[] hints = { lbl_category_hint, lbl_product_hint, lbl_customer_hint, lbl_employee_hint, lbl_sale_hint };
 
-        // ComboBox'ları SQL'den gelen verilerle doldurur.
+            for (int i = 0; i < grids.Length; i++)
+            {
+                grids[i].DataSource = null;
+                grids[i].Visible = false;
+                hints[i].Visible = true;
+            }
+        }
+
+        private void ShowGrid(DataGridView grid, Label hint)
+        {
+            hint.Visible = false;
+            grid.Visible = true;
+        }
+
+
+        private void ApplyTheme()
+        {
+            Color turquoise      = Color.FromArgb(20, 169, 184);
+            Color turquoiseDark  = Color.FromArgb(11, 127, 140);
+            Color powderPink     = Color.FromArgb(247, 214, 224);
+            Color powderPinkDark = Color.FromArgb(194, 65, 110);
+            Color cellText       = Color.FromArgb(40, 60, 65);
+            Color gridLine       = Color.FromArgb(214, 234, 236);
+            Color altRow         = Color.FromArgb(250, 253, 253);
+
+            foreach (DataGridView grid in GetAllGrids(this))
+            {
+                grid.EnableHeadersVisualStyles = false;
+                grid.BorderStyle = BorderStyle.FixedSingle;
+                grid.BackgroundColor = Color.White;
+                grid.GridColor = gridLine;
+
+                grid.ColumnHeadersDefaultCellStyle.BackColor = turquoiseDark;
+                grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = turquoiseDark;
+                grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+                grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+                grid.DefaultCellStyle.BackColor = Color.White;
+                grid.DefaultCellStyle.ForeColor = cellText;
+                grid.DefaultCellStyle.SelectionBackColor = powderPink;
+                grid.DefaultCellStyle.SelectionForeColor = powderPinkDark;
+                grid.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
+
+                grid.AlternatingRowsDefaultCellStyle.BackColor = altRow;
+                grid.AlternatingRowsDefaultCellStyle.ForeColor = cellText;
+                grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = powderPink;
+                grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = powderPinkDark;
+            }
+        }
+
+        private IEnumerable<DataGridView> GetAllGrids(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                DataGridView grid = control as DataGridView;
+                if (grid != null)
+                {
+                    yield return grid;
+                }
+
+                foreach (DataGridView inner in GetAllGrids(control))
+                {
+                    yield return inner;
+                }
+            }
+        }
+
+
         private void ComboLoadData()
         {
             try
             {
-                // Ürün kategorileri
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = "SELECT category_id, category_name FROM Table_Categories ORDER BY category_name";
@@ -58,9 +125,9 @@ namespace MarketAutomation
                     combo_product_category.DisplayMember = "category_name";
                     combo_product_category.ValueMember = "category_id";
                     combo_product_category.DataSource = dt;
+                    combo_product_category.SelectedIndex = -1;
                 }
 
-                // Satış ekranındaki ürünler (fiyat bilgisiyle birlikte)
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = "SELECT product_id, product_name, product_price FROM Table_Products ORDER BY product_name";
@@ -71,9 +138,9 @@ namespace MarketAutomation
                     combo_sale_product.DisplayMember = "product_name";
                     combo_sale_product.ValueMember = "product_id";
                     combo_sale_product.DataSource = dtProductCombo;
+                    combo_sale_product.SelectedIndex = -1;
                 }
 
-                // Müşteriler
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = "SELECT customer_id, customer_name + ' ' + customer_surname AS customer_fullname " +
@@ -85,9 +152,9 @@ namespace MarketAutomation
                     combo_sale_customer.DisplayMember = "customer_fullname";
                     combo_sale_customer.ValueMember = "customer_id";
                     combo_sale_customer.DataSource = dt;
+                    combo_sale_customer.SelectedIndex = -1;
                 }
 
-                // Personel
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = "SELECT employee_id, employee_name + ' ' + employee_surname AS employee_fullname " +
@@ -99,9 +166,9 @@ namespace MarketAutomation
                     combo_sale_employee.DisplayMember = "employee_fullname";
                     combo_sale_employee.ValueMember = "employee_id";
                     combo_sale_employee.DataSource = dt;
+                    combo_sale_employee.SelectedIndex = -1;
                 }
 
-                // Rapor ekranındaki kategori filtresi ("Tüm Kategoriler" + kategoriler)
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = "SELECT 0 AS sort_order, 0 AS category_id, N'Tüm Kategoriler' AS category_name " +
@@ -115,6 +182,7 @@ namespace MarketAutomation
                     combo_report_category.DisplayMember = "category_name";
                     combo_report_category.ValueMember = "category_id";
                     combo_report_category.DataSource = dt;
+                    combo_report_category.SelectedIndex = 0;
                 }
             }
             catch (Exception ex)
@@ -123,7 +191,6 @@ namespace MarketAutomation
             }
         }
 
-        // Verilen stored procedure'ü çalıştırıp sonucu DataGridView'a yükler.
         private void LoadGrid(string procedureName, DataGridView grid)
         {
             try
@@ -202,7 +269,6 @@ namespace MarketAutomation
             return true;
         }
 
-        // MaskedTextBox'tan telefon numarasını "05xxxxxxxxx" biçiminde döndürür.
         private string GetPhone(MaskedTextBox maskedTextBox)
         {
             string tel = maskedTextBox.Text
@@ -220,7 +286,6 @@ namespace MarketAutomation
             return tel;
         }
 
-        // Veri tabanındaki "05xxxxxxxxx" telefonunu MaskedTextBox'a aktarır.
         private void SetPhone(MaskedTextBox maskedTextBox, string tel)
         {
             string digits = tel
@@ -241,29 +306,33 @@ namespace MarketAutomation
         private void LoadCategories()
         {
             LoadGrid("sp_new_select_Table_Categories", dgv_category);
+            ShowGrid(dgv_category, lbl_category_hint);
         }
 
         private void LoadProducts()
         {
             LoadGrid("sp_new_select_Table_Products", dgv_product);
+            ShowGrid(dgv_product, lbl_product_hint);
         }
 
         private void LoadCustomers()
         {
             LoadGrid("sp_new_select_Table_Customers", dgv_customer);
+            ShowGrid(dgv_customer, lbl_customer_hint);
         }
 
         private void LoadEmployees()
         {
             LoadGrid("sp_new_select_Table_Employees", dgv_employee);
+            ShowGrid(dgv_employee, lbl_employee_hint);
         }
 
         private void LoadSales()
         {
             LoadGrid("sp_new_select_Table_Sales", dgv_sale);
+            ShowGrid(dgv_sale, lbl_sale_hint);
         }
 
-        // Parametre alan stored procedure'leri çalıştırıp sonucu DataTable olarak döndürür.
         private DataTable GetTableFromProcedure(string procedureName, SqlParameter[] parameters)
         {
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -296,9 +365,6 @@ namespace MarketAutomation
             };
         }
 
-        /* ============================================================
-           6) RAPORLAR (Satış Raporları)
-           ============================================================ */
 
         private void LoadReports()
         {
@@ -349,12 +415,12 @@ namespace MarketAutomation
                 if (totalCount == 0)
                 {
                     lbl_report_info.Text = "Seçilen aralıkta satış kaydı bulunamadı.";
-                    lbl_report_info.ForeColor = System.Drawing.Color.Firebrick;
+                    lbl_report_info.ForeColor = Color.FromArgb(194, 65, 110);
                 }
                 else
                 {
                     lbl_report_info.Text = "Rapor güncellendi: " + DateTime.Now.ToString("HH:mm:ss");
-                    lbl_report_info.ForeColor = System.Drawing.Color.DimGray;
+                    lbl_report_info.ForeColor = Color.FromArgb(93, 122, 128);
                 }
             }
             catch (Exception ex)
@@ -381,9 +447,104 @@ namespace MarketAutomation
             LoadReports();
         }
 
-        /* ============================================================
-           1) KATEGORİLER
-           ============================================================ */
+
+        private void LoadLowStock()
+        {
+            try
+            {
+                int threshold = Convert.ToInt32(num_stock_threshold.Value);
+
+                DataTable summary = GetTableFromProcedure("sp_new_report_StockSummary",
+                    new SqlParameter[] { new SqlParameter("@threshold", threshold) });
+
+                if (summary.Rows.Count > 0)
+                {
+                    DataRow row = summary.Rows[0];
+                    lbl_stock_out_count.Text = Convert.ToInt32(row["out_of_stock_count"]).ToString();
+                    lbl_stock_low_count.Text = Convert.ToInt32(row["low_stock_count"]).ToString();
+                    lbl_stock_total_value.Text = "₺" + Convert.ToDecimal(row["total_stock_value"]).ToString("N2");
+                }
+
+                DataTable lowStock = GetTableFromProcedure("sp_new_report_LowStock",
+                    new SqlParameter[] { new SqlParameter("@threshold", threshold) });
+
+                dgv_stock.DataSource = lowStock;
+
+                if (dgv_stock.Columns.Contains("product_id"))
+                {
+                    dgv_stock.Columns["product_id"].Visible = false;
+                }
+
+                if (lowStock.Rows.Count == 0)
+                {
+                    lbl_stock_info.Text = "Bu eşik değerinin altında ürün yok.";
+                    lbl_stock_info.ForeColor = Color.FromArgb(11, 127, 140);
+                }
+                else
+                {
+                    lbl_stock_info.Text = lowStock.Rows.Count + " ürün dikkat gerektiriyor (" +
+                                          DateTime.Now.ToString("HH:mm:ss") + ")";
+                    lbl_stock_info.ForeColor = Color.FromArgb(194, 65, 110);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Stok uyarıları yüklenirken hata oluştu: " + ex.Message);
+            }
+        }
+
+        private void btn_stock_list_Click(object sender, EventArgs e)
+        {
+            LoadLowStock();
+        }
+
+        private void num_stock_threshold_ValueChanged(object sender, EventArgs e)
+        {
+            LoadLowStock();
+        }
+
+        private void btn_stock_add_Click(object sender, EventArgs e)
+        {
+            if (dgv_stock.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Lütfen stok eklemek için listeden bir ürün seçiniz.");
+                return;
+            }
+
+            int productId;
+            if (!TryGetSelectedId(dgv_stock, out productId))
+            {
+                return;
+            }
+
+            int addQuantity = Convert.ToInt32(num_stock_add_quantity.Value);
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand("sp_new_add_stock_Table_Products", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@product_id", productId);
+                    cmd.Parameters.AddWithValue("@add_stock", addQuantity);
+
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                }
+
+                MessageBox.Show(addQuantity + " adet stok başarıyla eklendi!");
+
+                ComboLoadData();
+                LoadProducts();
+                LoadReports();
+                LoadLowStock();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Stok ekleme işlemi esnasında hata oluştu: " + ex.Message);
+            }
+        }
+
 
         private void btn_category_save_Click(object sender, EventArgs e)
         {
@@ -523,9 +684,6 @@ namespace MarketAutomation
             }
         }
 
-        /* ============================================================
-           2) ÜRÜNLER
-           ============================================================ */
 
         private void btn_product_save_Click(object sender, EventArgs e)
         {
@@ -696,9 +854,6 @@ namespace MarketAutomation
             }
         }
 
-        /* ============================================================
-           3) MÜŞTERİLER
-           ============================================================ */
 
         private void btn_customer_save_Click(object sender, EventArgs e)
         {
@@ -871,9 +1026,6 @@ namespace MarketAutomation
             }
         }
 
-        /* ============================================================
-           4) PERSONEL
-           ============================================================ */
 
         private void btn_employee_save_Click(object sender, EventArgs e)
         {
@@ -1050,14 +1202,12 @@ namespace MarketAutomation
             }
         }
 
-        /* ============================================================
-           5) SATIŞLAR
-           ============================================================ */
 
         private void combo_sale_product_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (dtProductCombo == null || combo_sale_product.SelectedIndex < 0)
+            if (combo_sale_product.SelectedIndex < 0 || dtProductCombo == null)
             {
+                txt_sale_price.Clear();
                 return;
             }
 
@@ -1074,7 +1224,6 @@ namespace MarketAutomation
             }
             catch
             {
-                // Form ilk yüklenirken ComboBox henüz hazır olmayabilir.
             }
         }
 
@@ -1149,7 +1298,6 @@ namespace MarketAutomation
             combo_sale_employee.SelectedIndex = combo_sale_employee.FindStringExact(row.Cells[3].Value.ToString());
 
             txt_sale_quantity.Text = row.Cells[4].Value.ToString();
-            // Ürün seçimi fiyatı otomatik doldurduğu için en son satırdaki fiyatı yazıyoruz.
             txt_sale_price.Text = row.Cells[5].Value.ToString();
             dtp_sale_date.Value = Convert.ToDateTime(row.Cells[7].Value);
         }
@@ -1254,6 +1402,20 @@ namespace MarketAutomation
             {
                 MessageBox.Show("Silme işlemi esnasında bir sorun oluştu: " + ex.Message);
             }
+        }
+
+        private void btn_logout_Click(object sender, EventArgs e)
+        {
+            DialogResult answer = MessageBox.Show("Oturumu kapatıp giriş ekranına dönmek istiyor musunuz?",
+                "Çıkış Yap", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (answer != DialogResult.Yes)
+            {
+                return;
+            }
+
+            LoggedOut = true;
+            this.Close();
         }
     }
 }
